@@ -6,7 +6,7 @@ Dockerfile-based deployments for [Coolify](https://coolify.io).
 
 | Service | Path | Description |
 |---|---|---|
-| Moodle 5.2 | [`moodle/`](moodle/) | All-in-one Moodle + PostgreSQL + Apache |
+| Moodle 5.2 | [`moodle/`](moodle/) | Moodle 5.2 + Apache + PHP 8.3 (PostgreSQL, MySQL, MariaDB, Aurora MySQL, MS SQL) |
 | PostgreSQL 18.3 | [`postgresql/`](postgresql/) | Standalone PostgreSQL via Docker Compose |
 
 ## License
