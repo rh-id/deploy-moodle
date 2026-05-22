@@ -1,0 +1,34 @@
+services:
+  bifrost:
+    image: maximhq/bifrost:latest
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_STYLE: ${LOG_STYLE:-json}
+      GOGC: 200
+      GOMEMLIMIT: ${GOMEMLIMIT:-900MiB}
+      BIFROST_DB_TYPE: ${BIFROST_DB_TYPE:-}
+      BIFROST_DB_DSN: ${BIFROST_DB_DSN:-}
+    volumes:
+      - bifrost-data:/app/data
+    ulimits:
+      nofile:
+        soft: 16384
+        hard: 16384
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "-O", "/dev/null", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  bifrost-data:
