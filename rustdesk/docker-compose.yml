@@ -1,0 +1,39 @@
+services:
+  rustdesk:
+    image: rustdesk/rustdesk-server-s6:1.1.16
+    environment:
+      # Address hbbs advertises as the relay. MUST match the address clients
+      # dial as their ID server (hostname or public IP) with :21117 appended.
+      RELAY: ${RUSTDESK_RELAY:-rustdesk.example.com:21117}
+      # Require the correct public key on hbbs AND hbbr (no open relay).
+      ENCRYPTED_ONLY: ${RUSTDESK_ENCRYPTED_ONLY:-1}
+      # Optional: forbid direct P2P, always relay (compliance mode)
+      # ALWAYS_USE_RELAY: ${RUSTDESK_ALWAYS_USE_RELAY:-0}
+    volumes:
+      - rustdesk-data:/data
+    ports:
+      - "21115:21115/tcp"   # hbbs NAT-type test
+      - "21116:21116/tcp"   # hbbs TCP hole punching / connection service
+      - "21116:21116/udp"   # hbbs ID registration, heartbeat, UDP hole punching
+      - "21117:21117/tcp"   # hbbr relay
+      # Uncomment only if the web client (rustdesk.com/web) is needed:
+      # - "21118:21118/tcp" # hbbs WebSocket
+      # - "21119:21119/tcp" # hbbr WebSocket relay
+    healthcheck:
+      test: ["CMD", "/usr/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    restart: unless-stopped
+
+volumes:
+  rustdesk-data:
